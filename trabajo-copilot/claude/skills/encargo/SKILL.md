@@ -118,8 +118,9 @@ Reglas de los criterios:
 ## 4. Prueba de las preguntas (L1–L3)
 
 Antes de enseñarlo, comprueba que el encargo basta con alguien que no ha visto la
-conversación. Lanza un **subagente de contexto limpio** (la herramienta de subagentes del
-harness) con solo el encargo redactado y acceso de lectura al repo, y esta petición:
+conversación. Lanza un **subagente de contexto limpio** con la herramienta `task` (en Copilot:
+`agent_type: explore`, `mode: sync`, que es de solo lectura y no crea chat; es una comprobación,
+no un encargo) con solo el encargo redactado, y esta petición:
 
 > Vas a recibir este encargo para hacerlo solo, sin poder preguntar. No lo hagas. Lista las
 > preguntas que necesitarías resueltas antes de empezar y marca cada una como **QUÉ** (qué se
@@ -155,8 +156,9 @@ trabaja en un worktree aparte o sobre la carpeta del repo. Por cada encargo apro
   sin `workspace` ni `worktree`; el chat anidado usa la carpeta del repo sin worktree, porque solo
   lee.
 
-No uses el agente `task` en segundo plano para un encargo: corre sin chat propio y el usuario no
-puede seguirlo. Los que dependen de otro no se lanzan hasta que el anterior esté mergeado.
+No uses el agente `task` para lanzar un encargo (sí para la prueba de §4): corre sin chat
+propio y el usuario no puede seguirlo. Los que dependen de otro no se lanzan hasta que el
+anterior esté mergeado.
 
 Al lanzar, dile al usuario qué chats ha creado, con el enlace (`openLink`) de cada uno.
 
