@@ -1,6 +1,6 @@
 ---
 name: encargo
-description: 'Prepara y lanza trabajo delegado en Perf_AI-Automations desde la sesión del usuario. Usar cuando el usuario dice "delega esto", "delega el #N", "delega estas specs", "ejecuta esto en paralelo", "lanza un agente en paralelo" o pide repartir un plan en sesiones; delegar lo decide siempre el usuario. Entiende qué se pide y qué se toca, le asigna un nivel (L0–L3) que fija si hace falta worktree y cuánta verificación, redacta el encargo, lo enseña, espera el OK y lanza una sesión con la skill delegar. No implementa nada.'
+description: 'Prepara y lanza trabajo delegado en Perf_AI-Automations desde la sesión del usuario. Usar cuando el usuario dice "delega esto", "delega el #N", "delega estas specs", "ejecuta esto en paralelo", "lanza un agente en paralelo" o pide repartir un plan en sesiones; delegar lo decide siempre el usuario. Entiende qué se pide y qué se toca, le asigna un nivel (L0–L3) que fija si hace falta worktree y cuánta verificación, comprueba que el encargo tiene el contrato mínimo, prueba con un agente limpio que no le faltan decisiones de qué, lo enseña, espera el OK y lanza una sesión con la skill delegar. No implementa nada.'
 ---
 
 # encargo
@@ -42,18 +42,27 @@ fichero del repo creado o cambiado, una rama o un commit?*
 - Si una L0 acaba necesitando un cambio en el repo, no lo hace: termina con el informe y
   propone un encargo L1+ aparte.
 
-## 2. ¿Está listo para delegar?
+## 2. ¿Está listo para delegar? El contrato mínimo
 
-```
-¿Salen criterios comprobables por un agente (comando, salida, test)?
-  L0: 1–3 · L1–L3: 2–5
-  ├─ no  → díselo al usuario y propón concretar (o trabajarlo con él)
-  └─ sí  → ¿es una sola pieza (una rama, una MR)?
-             ├─ sí → un encargo
-             └─ no → un encargo por pieza
-```
+Se delega cuando lo que queda por decidir es **cómo** hacerlo (eso lo decide el agente), no
+**qué** se quiere (eso solo lo decide el usuario). Que salgan criterios no basta: casi todo se
+puede forzar a criterios, y entonces el agente cumple el criterio y no la intención.
 
-Encargos que tocan los mismos ficheros no van en paralelo: se encadenan o se juntan.
+El encargo necesita estas cinco piezas. Si falta alguna, pregúntasela al usuario; no la
+inventes:
+
+1. **Resultado**: qué existe o cambia al terminar, dicho como lo diría el usuario.
+2. **Para qué**: el motivo. Es lo que deja al agente decidir bien lo que nadie previó.
+3. **Límites**: lo que no se toca y lo que queda fuera.
+4. **Señal de hecho**: lo observable que dice que está hecho (L0: 1–3; L1–L3: 2–5).
+5. **Decisiones de intención tomadas**: ninguna abierta. Si queda una, todavía no es delegable:
+   o la decide el usuario, o se trabaja con él (o un L0 que traiga la información para decidir).
+
+El contexto (ficheros, ADRs, precedentes) ayuda pero es opcional: el agente lo encuentra solo.
+La intención, no.
+
+Después, ¿es una sola pieza (una rama, una MR)? Si no, un encargo por pieza. Encargos que
+tocan los mismos ficheros no van en paralelo: se encadenan o se juntan.
 
 ## 3. Redactar el encargo
 
@@ -66,10 +75,14 @@ Issue: #N (o "sin issue") · ClickUp: <id> (si lo hay)
 Push: sí   (L1–L3: rama + MR en draft, el pipeline verifica y no toca entornos; "no" si el usuario quiere revisar antes)
 
 ## Objetivo
-<2–4 líneas: qué y por qué>
+<resultado al terminar, en palabras del usuario>
+Para qué: <el motivo>
+
+## Decisiones tomadas
+- <lo que el usuario ya ha decidido y no se reabre; o "ninguna relevante">
 
 ## Contexto
-<ficheros, módulos, ADRs, buckets o comandos relevantes; decisiones ya tomadas>
+<opcional: ficheros, módulos, ADRs, buckets o comandos relevantes>
 
 ## Criterios de aceptación
 1. <comprobable: la salida de un comando, una ejecución real o un test>
@@ -92,12 +105,31 @@ Reglas de los criterios:
 - Si el trabajo necesita ficheros no versionados (`.env`, una clave), avisa: el worktree nuevo
   no los tiene.
 
-## 4. Enseñar y esperar el OK
+## 4. Prueba de las preguntas (L1–L3)
 
-Enseña el encargo con su nivel y **espera la aprobación explícita del usuario**. Si cambia
-algo, rehaz y vuelve a enseñar. Lo aprobado es el contrato.
+Antes de enseñarlo, comprueba que el encargo basta con alguien que no ha visto la
+conversación. Lanza un **subagente de contexto limpio** (la herramienta de subagentes del
+harness) con solo el encargo redactado y acceso de lectura al repo, y esta petición:
 
-## 5. Lanzar
+> Vas a recibir este encargo para hacerlo solo, sin poder preguntar. No lo hagas. Lista las
+> preguntas que necesitarías resueltas antes de empezar y marca cada una como **QUÉ** (qué se
+> quiere, qué incluye, qué queda fuera, cuándo está hecho) o **CÓMO** (cómo implementarlo).
+> No cuentes como pregunta lo que puedas averiguar leyendo el repo.
+
+- Preguntas **CÓMO**: no se tocan; las decide el agente delegado.
+- Preguntas **QUÉ**: hazlas al usuario (las que no puedas contestar con lo que ya ha dicho en
+  esta conversación), ajusta el encargo y no repitas la prueba salvo que el cambio sea grande.
+
+En L0 no hace falta: el encargo es la pregunta.
+
+## 5. Enseñar y esperar el OK
+
+Enseña el encargo con su nivel y, en L1–L3, el resultado de la prueba en una línea ("N
+preguntas de cómo, que decide el agente; las de qué, resueltas arriba"). **Espera la
+aprobación explícita del usuario.** Si cambia algo, rehaz y vuelve a enseñar. Lo aprobado es
+el contrato.
+
+## 6. Lanzar
 
 Por cada encargo aprobado, `create_session` con:
 - `title`: `<#N o slug> — <resumen corto>`
@@ -106,12 +138,15 @@ Por cada encargo aprobado, `create_session` con:
 
 Los que dependen de otro no se lanzan hasta que el anterior esté mergeado.
 
-## 6. Seguimiento
+## 7. Seguimiento
 
 - Estado: `list_sessions`. Una sesión bloqueada deja sus preguntas al final: contéstalas con
   `send_message` o rehaz el encargo.
 - Al terminar, comprueba que aplicó el nivel pedido: ni menos (un L3 sin juez) ni más (un L0 con
   tests o un L1 con `code-review`).
+- **Retro (el contrato mínimo está a prueba):** al revisar la entrega, dile al usuario en dos o
+  tres líneas si el delegado se bloqueó o interpretó algo de otra forma, y si eso era una
+  pregunta de QUÉ que la prueba de §4 no sacó. Es lo que dirá si las cinco piezas bastan.
 - Aprobar, quitar el draft y **mergear** (lo único que despliega y escribe en entornos) son
   siempre del usuario, y el push si fue `Push: no`. Tras el merge,
   `archive_chat`.
