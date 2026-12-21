@@ -26,13 +26,18 @@ Antes de redactar nada, responde:
 |---|---|---|
 | **L0 Consulta** | Nada del repo; solo lee entornos o código | Ejecutar y dar el resultado. Sin rama, sin tests, sin MR |
 | **L1 Herramienta** | `scripts/`, `docs/`, `tests/` sin cambiar `src/` | Ejecución real si es un script. Sin tests salvo que el usuario los pida. MR |
-| **L2 Producto** | `src/` sin nada sensible | Escribe los tests que exige `AGENTS.md` (regla 3); en local solo ejecuta el fichero nuevo. MR |
-| **L3 Sensible** | Escrituras a cuentas de anuncios, contrato de la API, esquema de Firestore, CI, despliegue, secretos o IAM | Como L2, más **un** juez sin ejecutar tests |
+| **L2 Producto** | `src/` sin nada sensible | Escribe los tests que exige el `CLAUDE.md` del repo (regla 3); en local solo ejecuta el fichero nuevo. MR |
+| **L3 Sensible** | Escrituras a cuentas de anuncios (`writes`, `mutate`), contrato de la API (schemas y rutas de `src/orchestrator`, ADR-0002/0008), esquema de Firestore, `.gitlab-ci.yml`, despliegue (`scripts/deploy/`, `cloudbuild.yaml`), secretos o IAM | Como L2, más **un** juez sin ejecutar tests |
 
 - Ante la duda entre dos niveles, el más bajo, salvo que toque algo de L3.
 - Si el usuario pide delegar (o ejecutar en paralelo), se delega en cualquier nivel: el nivel
   decide cómo se lanza y cuánto se verifica, no si se delega.
 - Ningún nivel pide tests base, suite completa, pyright ni `code-review`: eso es CI.
+
+**Perfil de entorno** (lo que la sesión prepara al empezar; detalle en `delegar` §2):
+**Consulta** para L0 (solo `gcloud` con las credenciales del usuario), **Ejecución** cuando hay
+que ejecutar un script o una automatización contra dev (Python y los `.env`), **Desarrollo** para
+cambiar código sin ejecutarlo contra nada (solo Python).
 
 **¿Worktree?** Solo si la tarea escribe en el repo. Pregunta única: *¿al terminar habrá un
 fichero del repo creado o cambiado, una rama o un commit?*
@@ -54,12 +59,10 @@ inventes:
 1. **Resultado**: qué existe o cambia al terminar, dicho como lo diría el usuario.
 2. **Para qué**: el motivo. Es lo que deja al agente decidir bien lo que nadie previó.
 3. **Límites**: lo que no se toca y lo que queda fuera.
-4. **Señal de hecho**: lo observable que dice que está hecho (L0: 1–3; L1–L3: 2–5).
+4. **Señal de hecho**: lo observable que dice que está hecho (L0: 1–3; L1–L3: 2–5 criterios
+   comprobables por un agente: comando, salida o test).
 5. **Decisiones de intención tomadas**: ninguna abierta. Si queda una, todavía no es delegable:
    o la decide el usuario, o se trabaja con él (o un L0 que traiga la información para decidir).
-
-El contexto (ficheros, ADRs, precedentes) ayuda pero es opcional: el agente lo encuentra solo.
-La intención, no.
 
 Después, ¿es una sola pieza (una rama, una MR)? Si no, un encargo por pieza. Encargos que
 tocan los mismos ficheros no van en paralelo: se encadenan o se juntan.
@@ -70,6 +73,7 @@ tocan los mismos ficheros no van en paralelo: se encadenan o se juntan.
 Usa la skill delegar.
 
 Nivel: L0|L1|L2|L3 — <una línea: por qué, según lo que toca>
+Perfil: Consulta|Ejecución|Desarrollo
 Repo: Perf_AI-Automations · Rama base: develop · Rama: <tipo/slug>   (L0: "sin rama")
 Issue: #N (o "sin issue") · ClickUp: <id> (si lo hay)
 Push: sí   (L1–L3: rama + MR en draft, el pipeline verifica y no toca entornos; "no" si el usuario quiere revisar antes)
@@ -82,7 +86,9 @@ Para qué: <el motivo>
 - <lo que el usuario ya ha decidido y no se reabre; o "ninguna relevante">
 
 ## Contexto
-<opcional: ficheros, módulos, ADRs, buckets o comandos relevantes>
+- Dónde tocar: <ficheros o carpetas concretos>
+- Qué copiar: <automatización, script o test existente que ya hace algo parecido>
+- Cómo probarlo: <el comando exacto, o el bucket/servicio que hay que leer>
 
 ## Criterios de aceptación
 1. <comprobable: la salida de un comando, una ejecución real o un test>
@@ -92,8 +98,12 @@ Para qué: <el motivo>
 - <lo que solo puede comprobar el usuario; o "ninguna">
 
 ## Fuera de alcance
-- <lo que no se toca, y las reglas duras de AGENTS.md cercanas al cambio>
+- <lo que no se toca, y las reglas duras del `CLAUDE.md` del repo cercanas al cambio>
 ```
+
+El *Contexto* es lo que más tiempo ahorra: tú ya sabes dónde está cada cosa y la sesión delegada
+no. Si no puedes llenar «Dónde tocar» y «Cómo probarlo», mira el código antes de redactar; si aun
+así no está claro, la tarea no está lista para delegar.
 
 Reglas de los criterios:
 - **Proporcionales al nivel.** En L0 y L1 no pidas tests, fakes ni pyright: un criterio tipo
@@ -116,7 +126,8 @@ harness) con solo el encargo redactado y acceso de lectura al repo, y esta petic
 > quiere, qué incluye, qué queda fuera, cuándo está hecho) o **CÓMO** (cómo implementarlo).
 > No cuentes como pregunta lo que puedas averiguar leyendo el repo.
 
-- Preguntas **CÓMO**: no se tocan; las decide el agente delegado.
+- Preguntas **CÓMO**: no se tocan; las decide el agente delegado. Si alguna revela que falta
+  algo del *Contexto* que tú ya sabes (dónde tocar, cómo probarlo), añádelo.
 - Preguntas **QUÉ**: hazlas al usuario (las que no puedas contestar con lo que ya ha dicho en
   esta conversación), ajusta el encargo y no repitas la prueba salvo que el cambio sea grande.
 
@@ -131,17 +142,29 @@ el contrato.
 
 ## 6. Lanzar
 
-Por cada encargo aprobado, `create_session` con:
+Delegar es que otra sesión haga el trabajo, así que **todo encargo, de L0 a L3, se lanza como un
+chat anidado propio**; nunca se ejecuta en esta sesión. Esta queda como orquestadora y el usuario
+ve cada encargo debajo de ella en VS Code, con sus avances. El nivel solo decide si ese chat
+trabaja en un worktree aparte o sobre la carpeta del repo. Por cada encargo aprobado,
+`create_session` con:
+- `relationship`: omitido (o `currentSession`). Nunca `independent`: esa sesión queda suelta en la
+  lista y el usuario pierde el hilo.
 - `title`: `<#N o slug> — <resumen corto>`
 - `prompt`: el encargo **literal**
-- `workspace`: la carpeta del repo; `worktree: true` solo en L1–L3 (L0: `worktree: false`)
+- L1–L3: `workspace` con la carpeta del repo y `worktree: true`, porque escribe en el repo. L0:
+  sin `workspace` ni `worktree`; el chat anidado usa la carpeta del repo sin worktree, porque solo
+  lee.
 
-Los que dependen de otro no se lanzan hasta que el anterior esté mergeado.
+No uses el agente `task` en segundo plano para un encargo: corre sin chat propio y el usuario no
+puede seguirlo. Los que dependen de otro no se lanzan hasta que el anterior esté mergeado.
+
+Al lanzar, dile al usuario qué chats ha creado, con el enlace (`openLink`) de cada uno.
 
 ## 7. Seguimiento
 
-- Estado: `list_sessions`. Una sesión bloqueada deja sus preguntas al final: contéstalas con
-  `send_message` o rehaz el encargo.
+- Estado: `list_sessions` con esta sesión; sus `chats` son los encargos lanzados. Para ver qué
+  hace uno, `get_session_context`. Una sesión bloqueada deja sus preguntas al final: contéstalas
+  con `send_message` o rehaz el encargo.
 - Al terminar, comprueba que aplicó el nivel pedido: ni menos (un L3 sin juez) ni más (un L0 con
   tests o un L1 con `code-review`).
 - **Retro (el contrato mínimo está a prueba):** al revisar la entrega, dile al usuario en dos o
