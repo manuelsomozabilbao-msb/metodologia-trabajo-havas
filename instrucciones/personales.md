@@ -2,8 +2,10 @@
 
 Un único fichero para Claude Code (`~/.claude/CLAUDE.md`) y Copilot
 (`~/.copilot/copilot-instructions.md`): las dos rutas son el mismo fichero (enlace duro), así que
-se edita cualquiera de las dos y lo ven ambos. Las skills personales viven en
-`~/.claude/skills/`; los agentes de Copilot (como `juez`), en `~/.copilot/agents/`.
+se edita cualquiera de las dos y lo ven ambos. La metodología (`encargo`, `delegar`, `spec-plan`
+y el agente `metodologia:juez`) llega como plugin de Copilot `metodologia@metodologia-havas`,
+cuya fuente es el repo `manuelsomozabilbao-msb/metodologia-trabajo-havas`: se cambia allí y se
+actualiza con `copilot plugin update`. Las skills del equipo siguen en `~/.claude/skills/`.
 
 ## Idioma
 
