@@ -1,12 +1,12 @@
 {
   "name": "metodologia-havas",
   "owner": { "name": "manuelsomozabilbao-msb" },
-  "metadata": { "description": "Metodología de trabajo con Copilot en Havas", "version": "1.0.0" },
+  "metadata": { "description": "Metodología de trabajo con Copilot en Havas", "version": "1.0.1" },
   "plugins": [
     {
       "name": "metodologia",
       "source": "./",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "encargo, delegar (L0–L3), spec-plan y el agente juez."
     }
   ]

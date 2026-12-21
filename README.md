@@ -12,7 +12,7 @@ Cómo trabajo en `Perf_AI-Automations` (GitLab) con **GitHub Copilot en VS Code*
 | [`skills/encargo`](skills/encargo/SKILL.md) | Skill | Convierte "delega esto" en un encargo: nivel L0–L3, perfil de entorno, contrato mínimo, prueba de preguntas con un agente limpio, OK del usuario y lanzamiento como chat anidado |
 | [`skills/delegar`](skills/delegar/SKILL.md) | Skill | La sesión delegada: hace solo lo que pide el nivel y entrega un informe (L0) o una MR en draft (L1–L3) |
 | [`skills/spec-plan`](skills/spec-plan/SKILL.md) | Skill | Baja una necesidad a plan `P-n` y specs `S-n` con criterios comprobables en `docs/tracking/SPECS.md` |
-| [`com.github.copilot/agents/juez.agent.md`](com.github.copilot/agents/juez.agent.md) | Agente de Copilot | Revisor de solo lectura: criterios y alcance de una rama, `APROBADO` o `CAMBIOS` (solo L3) |
+| [`com.github.copilot/agents/juez.agent.md`](com.github.copilot/agents/juez.agent.md) | Agente de Copilot (`metodologia:juez`) | Revisor de solo lectura: criterios y alcance de una rama, `APROBADO` o `CAMBIOS` (solo L3) |
 
 Formato: [Agent Plugins 1.0](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference)
 (`plugin.json` en la raíz, skills en `skills/`, lo propio de Copilot en `com.github.copilot/`).

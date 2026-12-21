@@ -98,8 +98,9 @@ historial de GitLab.
    se commitea; escríbela con `Out-File -Encoding utf8`, porque `>` en PowerShell 5.1 escribe
    UTF-16): qué se ha hecho y el issue; cada criterio con ✅/❌ y su evidencia; qué se ejecutó y
    qué queda para CI; la verificación humana copiada del encargo; riesgos para el revisor.
-2. L3: lanza el agente `juez` una vez, en primer plano (no en segundo plano, para que el usuario
-   lo vea en este chat), con la base, los criterios, la verificación humana y el
+2. L3: lanza el agente `juez` (viene del plugin: `metodologia:juez`) una vez, en primer plano
+   (no en segundo plano, para que el usuario lo vea en este chat), con la base, los criterios,
+   la verificación humana y el
    fuera de alcance copiados literalmente. Corrige lo que tenga razón y deja su veredicto en la
    MR; no hay segunda ronda.
 3. `git push -u origin HEAD` y
