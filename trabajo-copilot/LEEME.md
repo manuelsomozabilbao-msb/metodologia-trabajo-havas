@@ -1,6 +1,6 @@
 # trabajo-copilot
 
-Copia literal (17 dic 2026) de la metodología tal como funciona en el portátil del trabajo:
+Copia (al día a 21 dic 2026) de la metodología tal como funciona en el portátil del trabajo:
 **Copilot en VS Code**, Windows, repo `Perf_AI-Automations` en **GitLab**. No se instala desde
 aquí: sirve para llevar a la versión de casa (Claude Code + GitHub) lo que valga.
 
@@ -25,10 +25,17 @@ En `~/.copilot/skills/` hay enlaces (junction) a cada carpeta de `~/.claude/skil
 - **No repetir CI**: en local solo lo que CI no ve (ejecución real) o el test recién escrito;
   suite, tipos y `docs:check` los pasa el pipeline. El juez solo en L3, una ronda, sin ejecutar
   tests.
-- **GitLab**: MR en draft con `glab`; seguimiento en `docs/tracking/` + ClickUp en vez de issues.
+- **GitLab**: MR en draft con `glab`; seguimiento en issues de GitLab (skill `/issues`) y
+  `docs/tracking/`, con ClickUp como vista de alto nivel.
+- **Perfil de entorno** (Consulta, Ejecución, Desarrollo): lo que la sesión delegada prepara al
+  empezar.
+- **Chats anidados**: cada encargo se lanza como chat propio bajo la sesión del usuario, nunca
+  con `task` en segundo plano.
+- **Contrato mínimo** en `encargo` (resultado, para qué, límites, señal de hecho, decisiones
+  tomadas) y **prueba de las preguntas** con un subagente limpio antes del OK (L1–L3), a prueba
+  con una retro tras cada entrega.
 - **spec-plan**: rutas de Windows, tracking propio del repo y ClickUp como nivel de arriba.
 
 ## Pendiente de llevar a casa
 
-- La `spec-plan` de casa tiene la descripción del frontmatter sin comillas y el `: ` rompe el
-  YAML, así que la skill no se carga. Aquí ya va entre comillas.
+- Nada abierto: el YAML de la `spec-plan` de casa se arregló en la PR #4.
