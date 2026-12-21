@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "metodologia",
+  "version": "1.0.0",
+  "description": "Metodología de trabajo en Perf_AI-Automations con Copilot: encargo, delegar (niveles L0–L3), spec-plan y el agente juez.",
+  "author": { "name": "manuelsomozabilbao-msb" },
+  "repository": "https://github.com/manuelsomozabilbao-msb/metodologia-trabajo-havas"
+}
